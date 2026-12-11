@@ -15,8 +15,7 @@ export const ENQUIRY_LIMITS = {
   fullNameMin: 2,
   fullNameMax: 100,
   emailMax: 254,
-  phoneMinDigits: 7,
-  phoneMaxDigits: 15,
+  phoneLength: 10,
   subjectMin: 3,
   subjectMax: 150,
   messageMin: 10,
@@ -24,7 +23,7 @@ export const ENQUIRY_LIMITS = {
 };
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const PHONE_ALLOWED_CHARS_REGEX = /^[+\d\s().-]+$/;
+export const INDIAN_MOBILE_REGEX = /^[6-9]\d{9}$/;
 
 /**
  * Validate enquiry form fields.
@@ -34,7 +33,7 @@ export function validateEnquiry(values) {
   const errors = {};
   const fullName = (values.fullName || "").trim();
   const email = (values.email || "").trim();
-  const phone = (values.phone || "").trim();
+  const phone = values.phone || "";
   const subject = (values.subject || "").trim();
   const message = (values.message || "").trim();
 
@@ -52,18 +51,10 @@ export function validateEnquiry(values) {
     errors.email = "Please enter a valid email address.";
   }
 
-  if (!phone) {
+  if (!phone.trim()) {
     errors.phone = "Phone number is required.";
-  } else if (!PHONE_ALLOWED_CHARS_REGEX.test(phone)) {
-    errors.phone = "Phone number may contain only digits, spaces, +, -, and parentheses.";
-  } else {
-    const digits = phone.replace(/\D/g, "");
-    if (
-      digits.length < ENQUIRY_LIMITS.phoneMinDigits ||
-      digits.length > ENQUIRY_LIMITS.phoneMaxDigits
-    ) {
-      errors.phone = `Phone number must contain between ${ENQUIRY_LIMITS.phoneMinDigits} and ${ENQUIRY_LIMITS.phoneMaxDigits} digits.`;
-    }
+  } else if (!INDIAN_MOBILE_REGEX.test(phone)) {
+    errors.phone = "Enter a valid 10-digit Indian mobile number.";
   }
 
   if (!subject) {
@@ -92,7 +83,7 @@ export function buildEnquiryPayload(values) {
   return {
     fullName: values.fullName.trim(),
     email: values.email.trim(),
-    phone: values.phone.trim(),
+    phone: values.phone,
     subject: values.subject.trim(),
     message: values.message.trim(),
     submittedAt: new Date().toISOString(),

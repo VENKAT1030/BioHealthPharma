@@ -250,7 +250,7 @@ export default function Contact() {
                 label="Phone number"
                 type="tel"
                 autoComplete="tel"
-                placeholder="+91 98765 43210"
+                placeholder="9876543210"
                 required
                 value={values.phone}
                 error={errors.phone}
