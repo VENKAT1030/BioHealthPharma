@@ -19,6 +19,12 @@ const strengths = [
 export default function Home() {
   const featured = medicines.filter((medicine) => medicine.featured).slice(0, 4);
   const categoryById = Object.fromEntries(categories.map((category) => [category.id, category]));
+  const stats = [
+    { value: medicines.length, suffix: "+", label: "Products in catalogue" },
+    { value: categories.length, suffix: "", label: "Therapeutic areas" },
+    { value: 100, suffix: "%", label: "Quality-focused care" },
+    { value: 1, suffix: "", label: "Trusted partner" },
+  ];
   return <>
     <section className="relative isolate overflow-hidden bg-navy pb-16 pt-28 text-white md:pb-20 md:pt-32">
       <MoleculeBackground className="-right-28 top-8 w-[580px] text-white/[0.07]" />
@@ -33,7 +39,7 @@ export default function Home() {
       </div>
     </section>
 
-    <section className="border-b border-line bg-white"><div className="container-app grid grid-cols-2 divide-x divide-line md:grid-cols-4">{[["16", "Products in catalogue"], ["8", "Therapeutic areas"], ["100", "Quality-focused care"], ["1", "Trusted partner"]].map(([value, label]) => <div key={label} className="px-4 py-8 text-center sm:px-6"><Counter to={Number(value)} suffix={value === "100" ? "%" : "+"} className="font-heading text-3xl font-semibold text-navy" /><p className="mt-1 text-xs text-ink/60">{label}</p></div>)}</div></section>
+    <section className="border-b border-line bg-white"><div className="container-app grid grid-cols-2 divide-x divide-line md:grid-cols-4">{stats.map(({ value, suffix, label }) => <div key={label} className="px-4 py-8 text-center sm:px-6"><Counter to={value} suffix={suffix} className="font-heading text-3xl font-semibold text-navy" /><p className="mt-1 text-xs text-ink/60">{label}</p></div>)}</div></section>
 
     <section className="section-pad"><div className="container-app grid gap-12 lg:grid-cols-[.8fr_1.2fr]"><Reveal><p className="eyebrow">Our approach</p><h2 className="mt-4 max-w-md text-3xl font-semibold leading-tight sm:text-4xl">Healthcare begins with dependable choices.</h2></Reveal><Reveal delay={0.1}><div className="space-y-5 text-base leading-8 text-ink/70"><p>BIOHEALTH PHARMA brings a measured, quality-conscious approach to pharmaceutical care. Our product portfolio is shaped around practical therapeutic needs and clear product information.</p><p>We believe trust is earned through consistency - in every formulation, every interaction, and every step towards better health.</p><Link to="/about" className="inline-flex items-center gap-2 text-sm font-semibold text-navy hover:text-medgreen">Learn about BIOHEALTH PHARMA <ArrowRight size={16} /></Link></div></Reveal></div></section>
 
