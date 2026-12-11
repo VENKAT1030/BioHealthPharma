@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Logo from "./Logo";
@@ -11,33 +10,15 @@ export default function Loader({ onFinish }) {
   const [exiting, setExiting] = useState(false);
 
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia?.(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (prefersReducedMotion) {
-      onFinish?.();
-      return;
-    }
-
     const start = performance.now();
-    const minDuration = 500;
+    const totalDuration = 2400;
+
     let frame;
     let timer;
-    let pageReady = document.readyState === "complete";
-
-    const handleLoad = () => {
-      pageReady = true;
-    };
-
-    if (!pageReady) {
-      window.addEventListener("load", handleLoad, { once: true });
-    }
 
     const tick = (now) => {
       const elapsed = now - start;
-      const timePct = Math.min(100, (elapsed / minDuration) * 100);
-      const pct = pageReady ? timePct : Math.min(85, timePct);
+      const pct = Math.min(100, (elapsed / totalDuration) * 100);
 
       setProgress(pct);
 
@@ -48,15 +29,13 @@ export default function Loader({ onFinish }) {
 
         timer = setTimeout(() => {
           onFinish?.();
-        }, 200);
+        }, 500);
       }
     };
 
     frame = requestAnimationFrame(tick);
 
     return () => {
-      window.removeEventListener("load", handleLoad);
-
       if (frame) cancelAnimationFrame(frame);
       if (timer) clearTimeout(timer);
     };
@@ -66,43 +45,71 @@ export default function Loader({ onFinish }) {
     <AnimatePresence>
       {!exiting && (
         <motion.div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-[100] flex flex-col items-center justify-center bg-navy"
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-navy"
           exit={{
             opacity: 0,
             transition: {
-              duration: 0.2,
+              duration: 0.5,
               ease: easeOut,
             },
           }}
         >
+          {/* Logo */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.92 }}
+            initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{
-              duration: 0.2,
+              duration: 0.7,
               ease: easeOut,
             }}
           >
             <Logo variant="light" size={70} />
           </motion.div>
 
-          <div className="mt-6 flex flex-wrap justify-center gap-x-3 px-5 text-center font-heading text-[clamp(1.15rem,5vw,1.5rem)] font-semibold tracking-[0.12em] text-white sm:gap-x-4 sm:tracking-[0.18em]">
+          {/* Company Name */}
+          <motion.div
+            className="mt-6 flex flex-wrap justify-center gap-x-3 px-5 text-center font-heading text-[clamp(1.15rem,5vw,1.5rem)] font-semibold tracking-[0.12em] text-white sm:gap-x-4 sm:tracking-[0.18em]"
+            initial="hidden"
+            animate="show"
+            variants={{
+              hidden: {},
+              show: {
+                transition: {
+                  staggerChildren: 0.045,
+                  delayChildren: 0.5,
+                },
+              },
+            }}
+          >
             {NAME.map((word) => (
               <span key={word} className="inline-flex whitespace-nowrap">
-                {word}
+                {word.split("").map((char, index) => (
+                  <motion.span key={index} variants={{ hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0 } }}>{char}</motion.span>
+                ))}
               </span>
             ))}
-          </div>
+          </motion.div>
 
-          <p className="mt-3 px-5 text-center text-[10px] font-medium uppercase tracking-[0.18em] text-medgreen sm:text-xs sm:tracking-[0.3em]">
+          {/* Tagline */}
+          <motion.p
+            className="mt-3 px-5 text-center text-[10px] font-medium uppercase tracking-[0.18em] text-medgreen sm:text-xs sm:tracking-[0.3em]"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{
+              delay: 1.1,
+              duration: 0.6,
+            }}
+          >
             Trusted Pharmaceutical Solutions
-          </p>
+          </motion.p>
 
+          {/* Progress Bar */}
           <div className="mt-10 h-[2px] w-40 overflow-hidden rounded-full bg-white/15">
-            <div
-              className="h-full bg-medgreen transition-[width] duration-75"
-              style={{ width: `${progress}%` }}
+            <motion.div
+              className="h-full bg-medgreen"
+              style={{
+                width: `${progress}%`,
+              }}
             />
           </div>
         </motion.div>
