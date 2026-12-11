@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Logo from "./Logo";
@@ -10,14 +11,17 @@ export default function Loader({ onFinish }) {
   const [exiting, setExiting] = useState(false);
 
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const prefersReducedMotion = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
     if (prefersReducedMotion) {
       onFinish?.();
       return;
     }
 
     const start = performance.now();
-    const minDuration = 350;
+    const minDuration = 500;
     let frame;
     let timer;
     let pageReady = document.readyState === "complete";
@@ -41,9 +45,10 @@ export default function Loader({ onFinish }) {
         frame = requestAnimationFrame(tick);
       } else {
         setExiting(true);
+
         timer = setTimeout(() => {
           onFinish?.();
-        }, 250);
+        }, 200);
       }
     };
 
@@ -51,6 +56,7 @@ export default function Loader({ onFinish }) {
 
     return () => {
       window.removeEventListener("load", handleLoad);
+
       if (frame) cancelAnimationFrame(frame);
       if (timer) clearTimeout(timer);
     };
@@ -65,7 +71,7 @@ export default function Loader({ onFinish }) {
           exit={{
             opacity: 0,
             transition: {
-              duration: 0.25,
+              duration: 0.2,
               ease: easeOut,
             },
           }}
@@ -74,7 +80,7 @@ export default function Loader({ onFinish }) {
             initial={{ opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{
-              duration: 0.25,
+              duration: 0.2,
               ease: easeOut,
             }}
           >
