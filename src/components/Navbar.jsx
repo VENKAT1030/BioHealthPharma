@@ -16,7 +16,7 @@ export default function Navbar() {
   const navigate = useNavigate();
   const suggestions = useMemo(() => {
     const term = query.trim().toLowerCase();
-    return term ? medicines.filter((medicine) => `${medicine.name} ${medicine.composition}`.toLowerCase().includes(term)).slice(0, 6) : [];
+    return term ? medicines.filter((medicine) => medicine.name.toLowerCase().includes(term)).slice(0, 6) : [];
   }, [query]);
 
   useEffect(() => { if (searchOpen) inputRef.current?.focus(); }, [searchOpen]);
